@@ -1,0 +1,14 @@
+# Local purchase manifests and temporary saves
+supply_tablet_data.lua
+supply_tablet_data.lua.tmp
+
+# Local editor and operating system files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Compiled Lua chunks
+*.luac
+luac.out

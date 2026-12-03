@@ -1,6 +1,6 @@
-if SERVER then return end
-
-local args = table.pack(...)
+if SERVER then
+    return
+end
 
 local function detectModPath(argPath)
     if argPath ~= nil and tostring(argPath) ~= "" then
@@ -20,7 +20,7 @@ local function detectModPath(argPath)
     return nil
 end
 
-local modPath = detectModPath(args[1])
+local modPath = detectModPath(...)
 
 SupplyTablet = SupplyTablet or {}
 SupplyTablet.purchases = SupplyTablet.purchases or {}
@@ -32,22 +32,23 @@ pcall(function()
     end
 end)
 
-local ok, loadError = false, "mod path unavailable"
+local function loadCatalog()
+    if modPath == nil then
+        print("[Supply Tablet] Could not load item catalog: mod path unavailable.")
+        return {}
+    end
 
-if modPath ~= nil and tostring(modPath) ~= "" then
-    ok, loadError = pcall(function()
-        dofile(modPath .. "/Lua/supply_items.lua")
-    end)
+    local loaded, result = pcall(dofile, modPath .. "/Lua/Data/item_catalog.lua")
+    if loaded and type(result) == "table" then
+        return result
+    end
+
+    print("[Supply Tablet] Could not load item catalog: " .. tostring(result))
+    return {}
 end
 
-if not ok then
-    print("[Supply Tablet] Could not load item catalog: " .. tostring(loadError))
-end
-
-SupplyTabletCatalog = SupplyTabletCatalog or {}
-
-local saveFile = modPath ~= nil and (modPath .. "/supply_tablet_data.lua") or nil
-local defaultDataFile = modPath ~= nil and (modPath .. "/Lua/default_purchases.lua") or nil
+local catalog = loadCatalog()
+local saveFile = modPath and (modPath .. "/supply_tablet_data.lua")
 
 local state = {
     view = "intro",
@@ -294,7 +295,7 @@ end
 local function getFilteredItems()
     local results = {}
 
-    for _, item in ipairs(SupplyTabletCatalog) do
+    for _, item in ipairs(catalog) do
         if matchesItemFilters(item) then
             table.insert(results, item)
         end
@@ -315,7 +316,7 @@ local function getFilteredItems()
 end
 
 local function findItemById(itemId)
-    for _, item in ipairs(SupplyTabletCatalog) do
+    for _, item in ipairs(catalog) do
         if item.id == itemId then
             return item
         end
@@ -463,19 +464,7 @@ local function loadPurchases()
     local file = io.open(saveFile, "r")
 
     if file == nil then
-        local defaultsOk, defaults = false, nil
-
-        if defaultDataFile ~= nil then
-            defaultsOk, defaults = pcall(dofile, defaultDataFile)
-        end
-
-        if defaultsOk and type(defaults) == "table" then
-            setPurchasesFrom(defaults)
-            print("[Supply Tablet] Imported " .. tostring(#SupplyTablet.purchases) .. " default purchases.")
-        else
-            setPurchasesFrom({})
-        end
-
+        setPurchasesFrom({})
         return
     end
 
@@ -722,7 +711,7 @@ local function drawIntro(parent, rebuild)
     local data = summary()
 
     addSection(parent, "EUROPA LOGISTICS TERMINAL")
-    addStatusText(parent, "SUPPLY LINK: ONLINE | CATALOG: " .. tostring(#SupplyTabletCatalog) .. " ITEMS | SAVE: " .. (saveFile ~= nil and "LOCAL" or "TEMPORARY"), palette.good)
+    addStatusText(parent, "SUPPLY LINK: ONLINE | CATALOG: " .. tostring(#catalog) .. " ITEMS | SAVE: " .. (saveFile ~= nil and "LOCAL" or "TEMPORARY"), palette.good)
     addText(parent, "Mission manifest armed for outpost procurement, cargo allocation and roster requests.")
     addText(parent, "Transactions remain under captain and quartermaster authority.")
     addStatusText(parent, "Current budget open: " .. tostring(data.notBoughtTotal) .. " mk | Bought: " .. tostring(data.boughtCount) .. " | Open: " .. tostring(data.notBoughtCount), palette.money)
@@ -1267,4 +1256,4 @@ Hook.Patch("SupplyTablet.CustomInterface.CreateGUI", "Barotrauma.Items.Component
     createTabletUi(instance)
 end, Hook.HookMethodType.After)
 
-print("[Supply Tablet] Loaded full in-game purchase system with " .. tostring(#SupplyTabletCatalog) .. " buyable catalog items.")
+print("[Supply Tablet] Loaded " .. tostring(#catalog) .. " catalog items.")
