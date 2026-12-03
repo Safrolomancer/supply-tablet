@@ -126,11 +126,13 @@ local quickKits = {
 }
 
 local function normalize(text)
-    return tostring(text or ""):lower():gsub("[^a-z0-9]", "")
+    local normalized = tostring(text or ""):lower():gsub("[^a-z0-9]", "")
+    return normalized
 end
 
 local function trim(text)
-    return tostring(text or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    local trimmed = tostring(text or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    return trimmed
 end
 
 local function parsePositiveInt(text, fallback)
