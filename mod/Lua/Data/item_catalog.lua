@@ -1,5 +1,5 @@
--- Auto-generated from the Java XML loader. Edit the XML/loader, then regenerate this file.
-SupplyTabletCatalog = {
+-- Static catalog snapshot generated from Barotrauma item XML by the original Java loader.
+return {
     { id = "40mmgrenade", name = "40mm Grenade", category = "Weapon", group = "weapons", tags = "smallitem,grenade", aliases = "", basePrice = 100, averagePrice = 90, soldAt = "military, armory" },
     { id = "40mmstungrenade", name = "40mm Stun Grenade", category = "Weapon", group = "weapons", tags = "smallitem,grenade", aliases = "", basePrice = 120, averagePrice = 108, soldAt = "military, armory" },
     { id = "abscomponent", name = "Abscomponent", category = "Electrical", group = "tools", tags = "smallitem,logic,circuitboxcomponent", aliases = "", basePrice = 100, averagePrice = 103, soldAt = "outpost, research, military, mine, merchantengineering" },

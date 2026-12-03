@@ -4,8 +4,7 @@
     <Text file="%ModDir%/Texts/English.xml" />
     <Other file="%ModDir%/ModConfig.xml" />
     <Other file="%ModDir%/Lua/Autorun/supply_tablet.lua" />
-    <Other file="%ModDir%/Lua/supply_items.lua" />
-    <Other file="%ModDir%/Lua/default_purchases.lua" />
+    <Other file="%ModDir%/Lua/Data/item_catalog.lua" />
     <Other file="%ModDir%/Sprites/supply_tablet.png" />
     <Other file="%ModDir%/preview.png" />
 </contentpackage>
